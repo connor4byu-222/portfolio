@@ -6,9 +6,13 @@ real people comes first and bulk mail stays out of the way.
 
 | File | What it is |
 | --- | --- |
-| `gmail-filters.xml` | 9 ready-to-import Gmail filters (priority triage and auto-categories) |
-| `make_filters.py` | Rebuilds the filter file; add `--account` to tag mail by which inbox it came from |
+| `index.html` | **Start here.** Add your email accounts, get forwarding steps for each one, pick filters and download your personal filter file |
+| `gmail-filters.xml` | The 9 default filters (priority triage and auto-categories), for importing without the page |
 | `unsubscribe-report.gs` | Google Apps Script that ranks your noisiest senders and lists their unsubscribe links in a Google Sheet |
+
+**Easiest path:** open `index.html` in your browser (or the hosted copy on Claude) and follow it
+from top to bottom. It saves your account list so you can add more addresses later, and it only
+ever stores addresses, never passwords. The sections below describe the same steps.
 
 Setup takes about 20 minutes, in this order.
 
@@ -72,18 +76,10 @@ What each filter does:
 Only **Social** and **Newsletters** take mail out of your inbox. That mail is still
 under its label whenever you want it.
 
-**Tag mail by account (optional).** Forwarded mail keeps its original `To:` address,
-so you can label it by which inbox it came from:
-
-```bash
-python3 make_filters.py -o my-filters.xml \
-  --account Outlook=you@outlook.com \
-  --account Yahoo=you@yahoo.com \
-  --account iCloud=you@icloud.com
-```
-
-Import `my-filters.xml` instead. Files named `my-*.xml` are git-ignored, so your
-addresses never end up in this repo.
+**Tag mail by account.** Forwarded mail keeps its original `To:` address, so the page
+adds one filter per account that labels its mail `Accounts/<name>`. Add your addresses in
+`index.html` and download `my-filters.xml` instead of using the default file. Files named
+`my-*.xml` are git-ignored, so your addresses never end up in this repo.
 
 ## 3. Make Priority the top of your inbox
 
@@ -111,7 +107,7 @@ Re-run it every few months.
 
 ## Customising
 
-Edit the `FILTERS` list in `make_filters.py`, for example to add a sender domain to
-Career or to stop Newsletters from skipping the inbox. Then run
-`python3 make_filters.py` and import the new file. Before you import an updated
+Turn filters on or off, or keep Social and Newsletters in your inbox, with the switches in
+`index.html`. To change what a filter matches, for example to add a sender domain to Career,
+edit the `FILTERS` list in the page's script, then download and import the new file. Before you import an updated
 version, delete the old Email Hub filters in Gmail so you don't get duplicates.

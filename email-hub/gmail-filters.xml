@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <feed xmlns='http://www.w3.org/2005/Atom' xmlns:apps='http://schemas.google.com/apps/2006'>
   <title>Mail Filters</title>
-  <!-- Priority: personal mail from real people -->
+  <!-- Priority: Mail from real people: no unsubscribe footer, not from a noreply-style sender, not in the Promotions, Social, Updates or Forums tabs. -->
   <entry>
     <category term='filter'></category>
     <title>Mail Filter</title>
@@ -11,26 +11,26 @@
     <apps:property name='shouldMarkAsImportant' value="true"/>
     <apps:property name='shouldNeverSpam' value="true"/>
   </entry>
-  <!-- Security: codes, sign-in alerts, password resets -->
+  <!-- Security: Verification codes, sign-in alerts, password resets and 2-step messages. -->
   <entry>
     <category term='filter'></category>
     <title>Mail Filter</title>
     <content></content>
-    <apps:property name='hasTheWord' value='subject:("verification code" OR "security alert" OR "sign-in" OR "new login" OR "password reset" OR "reset your password" OR "2-step" OR "two-factor" OR "one-time" OR passcode)'/>
+    <apps:property name='hasTheWord' value="subject:(&quot;verification code&quot; OR &quot;security alert&quot; OR &quot;sign-in&quot; OR &quot;new login&quot; OR &quot;password reset&quot; OR &quot;reset your password&quot; OR &quot;2-step&quot; OR &quot;two-factor&quot; OR &quot;one-time&quot; OR passcode)"/>
     <apps:property name='label' value="Security"/>
     <apps:property name='shouldMarkAsImportant' value="true"/>
     <apps:property name='shouldNeverSpam' value="true"/>
   </entry>
-  <!-- Career: applications, interviews, recruiters -->
+  <!-- Career: Job applications, interviews and recruiters: Greenhouse, Lever, Workday, Handshake, Indeed, LinkedIn job mail. -->
   <entry>
     <category term='filter'></category>
     <title>Mail Filter</title>
     <content></content>
-    <apps:property name='hasTheWord' value='from:(greenhouse.io OR lever.co OR myworkdayjobs.com OR workday.com OR ashbyhq.com OR smartrecruiters.com OR icims.com OR joinhandshake.com OR indeed.com OR jobs-noreply@linkedin.com OR wellfound.com) OR subject:("your application" OR interview OR "offer letter" OR recruiter)'/>
+    <apps:property name='hasTheWord' value="from:(greenhouse.io OR lever.co OR myworkdayjobs.com OR workday.com OR ashbyhq.com OR smartrecruiters.com OR icims.com OR joinhandshake.com OR indeed.com OR jobs-noreply@linkedin.com OR wellfound.com) OR subject:(&quot;your application&quot; OR interview OR &quot;offer letter&quot; OR recruiter)"/>
     <apps:property name='label' value="Career"/>
     <apps:property name='shouldNeverSpam' value="true"/>
   </entry>
-  <!-- School: anything from .edu addresses -->
+  <!-- School: Anything from a .edu address. -->
   <entry>
     <category term='filter'></category>
     <title>Mail Filter</title>
@@ -38,24 +38,24 @@
     <apps:property name='hasTheWord' value="from:edu"/>
     <apps:property name='label' value="School"/>
   </entry>
-  <!-- Receipts: orders, invoices, payments -->
+  <!-- Receipts: Orders, invoices, payments and shipping updates. -->
   <entry>
     <category term='filter'></category>
     <title>Mail Filter</title>
     <content></content>
-    <apps:property name='hasTheWord' value='category:purchases OR subject:(receipt OR "order confirmation" OR "your order" OR invoice OR "payment received" OR "payment confirmation" OR "order #" OR "has shipped" OR "out for delivery")'/>
+    <apps:property name='hasTheWord' value="category:purchases OR subject:(receipt OR &quot;order confirmation&quot; OR &quot;your order&quot; OR invoice OR &quot;payment received&quot; OR &quot;payment confirmation&quot; OR &quot;order #&quot; OR &quot;has shipped&quot; OR &quot;out for delivery&quot;)"/>
     <apps:property name='label' value="Receipts"/>
     <apps:property name='shouldNeverMarkAsImportant' value="true"/>
   </entry>
-  <!-- Travel: flights, stays, rides -->
+  <!-- Travel: Flights, hotels, Airbnb, Uber and Lyft, itineraries and boarding passes. -->
   <entry>
     <category term='filter'></category>
     <title>Mail Filter</title>
     <content></content>
-    <apps:property name='hasTheWord' value='category:reservations OR from:(delta.com OR united.com OR southwest.com OR aa.com OR alaskaair.com OR jetblue.com OR airbnb.com OR booking.com OR expedia.com OR hotels.com OR marriott.com OR hilton.com OR uber.com OR lyft.com) OR subject:(itinerary OR "boarding pass" OR "flight confirmation" OR "check-in")'/>
+    <apps:property name='hasTheWord' value="category:reservations OR from:(delta.com OR united.com OR southwest.com OR aa.com OR alaskaair.com OR jetblue.com OR airbnb.com OR booking.com OR expedia.com OR hotels.com OR marriott.com OR hilton.com OR uber.com OR lyft.com) OR subject:(itinerary OR &quot;boarding pass&quot; OR &quot;flight confirmation&quot; OR &quot;check-in&quot;)"/>
     <apps:property name='label' value="Travel"/>
   </entry>
-  <!-- Social: social networks (skips inbox) -->
+  <!-- Social: Facebook, Instagram, X, TikTok, Reddit, Discord, Snapchat, Pinterest and LinkedIn (except job mail). -->
   <entry>
     <category term='filter'></category>
     <title>Mail Filter</title>
@@ -65,22 +65,22 @@
     <apps:property name='shouldArchive' value="true"/>
     <apps:property name='shouldNeverMarkAsImportant' value="true"/>
   </entry>
-  <!-- Newsletters: marketing and bulk mail (skips inbox) -->
+  <!-- Newsletters: Promotions and anything with an unsubscribe footer, except receipts, codes, job and school mail. -->
   <entry>
     <category term='filter'></category>
     <title>Mail Filter</title>
     <content></content>
-    <apps:property name='hasTheWord' value='(unsubscribe OR category:promotions) -category:purchases -category:reservations -from:edu -subject:(receipt OR order OR invoice OR payment OR shipped OR delivery OR verification OR verify OR "security alert" OR password OR interview OR application OR reservation OR itinerary OR "boarding pass")'/>
+    <apps:property name='hasTheWord' value="(unsubscribe OR category:promotions) -category:purchases -category:reservations -from:edu -subject:(receipt OR order OR invoice OR payment OR shipped OR delivery OR verification OR verify OR &quot;security alert&quot; OR password OR interview OR application OR reservation OR itinerary OR &quot;boarding pass&quot;)"/>
     <apps:property name='label' value="Newsletters"/>
     <apps:property name='shouldArchive' value="true"/>
     <apps:property name='shouldNeverMarkAsImportant' value="true"/>
   </entry>
-  <!-- Notifications: automated updates that are not marketing -->
+  <!-- Notifications: Automated noreply mail that isn't marketing, such as app and account notices. -->
   <entry>
     <category term='filter'></category>
     <title>Mail Filter</title>
     <content></content>
-    <apps:property name='hasTheWord' value='from:(noreply OR no-reply OR donotreply OR do-not-reply OR notifications OR notification OR newsletter OR news OR marketing OR mailer OR updates OR info) -unsubscribe -category:promotions -category:social -subject:(receipt OR order OR invoice OR payment OR shipped OR delivery OR verification OR verify OR "security alert" OR password OR interview OR application OR reservation OR itinerary OR "boarding pass")'/>
+    <apps:property name='hasTheWord' value="from:(noreply OR no-reply OR donotreply OR do-not-reply OR notifications OR notification OR newsletter OR news OR marketing OR mailer OR updates OR info) -unsubscribe -category:promotions -category:social -subject:(receipt OR order OR invoice OR payment OR shipped OR delivery OR verification OR verify OR &quot;security alert&quot; OR password OR interview OR application OR reservation OR itinerary OR &quot;boarding pass&quot;)"/>
     <apps:property name='label' value="Notifications"/>
     <apps:property name='shouldNeverMarkAsImportant' value="true"/>
   </entry>
