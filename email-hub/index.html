@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Email Hub</title>
+<meta name="claude:search" content="A setup tool for bringing several email inboxes into one Gmail account. You add each address, get step-by-step forwarding instructions per provider, choose sorting filters, and download an importable Gmail filters file. Dark page with an orange routing diagram showing inboxes flowing into one hub and out into labels. Also known as a unified inbox planner or mail forwarding and filter generator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0d0d0d;--soft:#161614;--soft2:#1d1c19;--ink:#ece6da;--mute:#9a9488;--line:#2d2b27;--acc:#ff4500;--acc2:#ff6a2e;--ok:#7bd88f;--bad:#ff7a6b;
+  --display:'Archivo','Arial Black',sans-serif;--body:'Manrope','Helvetica Neue',Arial,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--body);overflow-x:clip;-webkit-font-smoothing:antialiased}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-family:var(--display);font-weight:800;line-height:1.05;margin:0 0 .4em;letter-spacing:-.01em}
+h1{font-size:clamp(32px,5vw,48px)}
+h2{font-size:clamp(24px,3vw,32px)}
+h3{font:700 17px/1.3 var(--body);margin:0 0 .5em}
+p{margin:0 0 1em;max-width:68ch}
+a{color:var(--acc2)}
+.mute{color:var(--mute)}
+small,.small{font-size:14px}
+code{font-size:14px;background:var(--soft2);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre{overflow-x:auto}
+
+/* header */
+header.band{padding-bottom:12px}
+.lede{font-size:18px;color:var(--mute);max-width:62ch}
+
+/* main grid */
+.main{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(16px,3vw,32px);align-items:start}
+.card{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2.4vw,24px)}
+
+label{display:block;font-weight:600;font-size:14px;margin:0 0 6px}
+input[type=email],input[type=text],select{width:100%;font:16px var(--body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px;min-height:44px}
+input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>*{flex:1 1 160px}
+button{font:700 15px var(--body);min-height:44px;padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:var(--soft2);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--mute)}
+button.primary{background:var(--acc);border-color:var(--acc);color:#120700}
+button.primary:hover{background:var(--acc2)}
+button.ghost{background:none;border-color:transparent;color:var(--mute);padding-inline:10px}
+button.ghost:hover{color:var(--ink)}
+.field{margin-bottom:18px}
+.msg{min-height:22px;font-size:14px;margin-top:6px}
+.msg.bad{color:var(--bad)}.msg.ok{color:var(--ok)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.chips button{min-height:36px;padding:6px 12px;font-size:14px;border-radius:999px}
+.chips button[aria-pressed=true]{border-color:var(--acc);color:var(--acc2)}
+
+ul.accts{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:8px}
+ul.accts li{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 8px 8px 12px}
+.dot{width:12px;height:12px;border-radius:50%}
+.addr{font-weight:600;overflow-wrap:anywhere}
+.lbl{font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px;margin-top:2px}
+.lbl input{width:9em;min-height:32px;padding:4px 8px;font-size:14px}
+.empty{border:1px dashed var(--line);border-radius:10px;padding:16px;color:var(--mute);margin-top:16px}
+
+/* routing diagram */
+.flow{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(36px,72px) auto minmax(36px,72px) minmax(150px,.8fr);align-items:center;padding:clamp(12px,2vw,20px) 0;min-height:340px}
+.flow svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.col{display:grid;gap:8px;position:relative;z-index:1}
+.src{grid-column:1}.hubcol{grid-column:3}.dst{grid-column:5}
+.node{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:flex;gap:8px;align-items:center;font-size:14px}
+.node .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.node.ghost{border-style:dashed;color:var(--mute);background:transparent}
+.hub{background:var(--acc);color:#120700;border-radius:16px;padding:22px 18px;text-align:center;min-width:120px;box-shadow:0 18px 40px -18px rgba(255,69,0,.7)}
+.hub b{display:block;font:800 22px/1.05 var(--display)}
+.hub span{font-size:13px;font-weight:600;overflow-wrap:anywhere}
+.pill{border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600;background:var(--soft2);border:1px solid var(--line)}
+.pill.top{border-color:var(--acc);color:var(--acc2)}
+.pill.off{opacity:.35;text-decoration:line-through}
+.pill .arch{font-weight:400;color:var(--mute)}
+.legendline{font-size:13px;color:var(--mute);margin:8px 0 0}
+
+/* steps */
+.grid3{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:16px}
+ol{padding-left:1.3em;margin:0 0 12px}
+ol li{margin-bottom:6px}
+.done-row{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:600;border-top:1px solid var(--line);padding-top:10px;margin-top:6px}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc);flex:none;margin:0}
+.card.is-done{border-color:#3d5a43}
+.card.is-done h3::after{content:"  Set up";color:var(--ok);font-size:14px}
+.note{font-size:14px;color:var(--mute);border-left:3px solid var(--line);padding-left:10px;margin:8px 0 0}
+
+/* filters */
+.flist{display:grid;gap:0;border-top:1px solid var(--line)}
+.f{display:grid;grid-template-columns:22px minmax(0,11em) minmax(0,1fr) minmax(0,auto);gap:14px;align-items:start;padding:14px 0;border-bottom:1px solid var(--line)}
+.f .n{font-weight:700}
+.f .d{color:var(--mute);font-size:15px}
+.f .e{font-size:14px;justify-self:end;text-align:right}
+.f .e label{display:flex;gap:8px;align-items:center;font-weight:400;margin:0;justify-content:flex-end;min-height:32px}
+.f .e input{width:18px;height:18px}
+.f.off .n,.f.off .d{opacity:.45}
+
+/* export */
+.export{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,3vw,32px)}
+.big{font:800 clamp(40px,6vw,64px)/1 var(--display);color:var(--acc)}
+textarea{width:100%;min-height:220px;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px}
+details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.checks{display:grid;gap:4px;margin-top:12px}
+.checks label{display:flex;gap:10px;align-items:center;font-weight:600;min-height:44px;margin:0;font-size:15px}
+footer.band{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+#store{font-weight:600;color:var(--ink)}
+
+@media(max-width:860px){.main,.export{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){
+  .flow{grid-template-columns:minmax(0,1fr);gap:14px;min-height:0}
+  .flow svg{display:none}
+  .src,.hubcol,.dst{grid-column:1}
+  .hubcol{justify-self:center;position:relative}
+  .hubcol::before,.hubcol::after{content:"↓";display:block;text-align:center;color:var(--acc);font-size:22px;line-height:1}
+  .dst{display:flex;flex-wrap:wrap;gap:6px}
+  .f{grid-template-columns:22px minmax(0,1fr)}
+  .f .d,.f .e{grid-column:2;justify-self:start;text-align:left}
+  .f .e label{justify-content:flex-start}
+}
+@media(prefers-reduced-motion:no-preference){.flow path{transition:d .25s}}
+</style>
+</head>
+<body>
+
+<header class="band">
+  <div class="wrap">
+    <h1>Email Hub</h1>
+    <p class="lede">Add each inbox you want in Gmail. You'll get forwarding steps for every account and a filter file that sorts the mail once it arrives.</p>
+  </div>
+</header>
+
+<section class="band" style="padding-top:8px">
+  <div class="wrap main">
+    <div class="card">
+      <div class="field">
+        <label for="hub">Your hub Gmail address</label>
+        <input id="hub" type="email" autocomplete="email" placeholder="you@gmail.com" inputmode="email">
+        <div class="msg" id="hubMsg"></div>
+      </div>
+
+      <form id="addForm" novalidate>
+        <label for="addr">Add an account to bring in</label>
+        <div class="chips" id="chips" role="group" aria-label="Provider"></div>
+        <div class="row">
+          <input id="addr" type="email" placeholder="you@outlook.com" inputmode="email" autocomplete="off" aria-label="Email address to add">
+          <select id="prov" aria-label="Provider"></select>
+          <button class="primary" type="submit" style="flex:0 0 auto">Add</button>
+        </div>
+        <div class="msg" id="addMsg" role="status"></div>
+      </form>
+
+      <ul class="accts" id="list"></ul>
+      <div class="empty" id="empty">No accounts yet. Add your Outlook, Yahoo or iCloud address above. You can come back and add more any time.</div>
+    </div>
+
+    <div>
+      <div class="flow" id="flow" aria-label="How your mail will flow">
+        <svg id="wires" aria-hidden="true"></svg>
+        <div class="col src" id="srcCol"></div>
+        <div class="hubcol"><div class="hub"><b>Gmail</b><span id="hubLabel">your hub</span></div></div>
+        <div class="col dst" id="dstCol"></div>
+      </div>
+      <p class="legendline">Orange labels stay in your inbox and are marked important. Labels marked "archived" skip the inbox but stay under their label.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="background:var(--soft)">
+  <div class="wrap">
+    <h2>Forward each account to Gmail</h2>
+    <p class="mute">Google is retiring Gmail's own "Check mail from other accounts" import, so each provider forwards to your hub instead. Tick an account off once its forwarding works.</p>
+    <div class="grid3" id="steps"></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Pick your filters</h2>
+    <p class="mute">All of them are on by default. Turn off any you don't want, or let Social and Newsletters stay in your inbox.</p>
+    <div class="flist" id="filters"></div>
+  </div>
+</section>
+
+<section class="band" style="background:var(--soft)">
+  <div class="wrap export">
+    <div>
+      <h2>Import into Gmail</h2>
+      <p><span class="big" id="count">0</span> <span class="mute">filters ready</span></p>
+      <div class="row" style="max-width:520px">
+        <button class="primary" id="dl" type="button">Download filter file</button>
+        <button id="copy" type="button">Copy XML</button>
+      </div>
+      <div class="msg" id="exMsg" role="status"></div>
+      <details>
+        <summary>Show the XML</summary>
+        <textarea id="xml" readonly aria-label="Gmail filters XML"></textarea>
+        <p class="small mute">If you copied it, paste it into a plain text file named <code>my-filters.xml</code> before importing.</p>
+      </details>
+    </div>
+    <div>
+      <h3>Then, in Gmail</h3>
+      <ol>
+        <li>Settings → <b>See all settings</b> → <b>Filters and Blocked Addresses</b>.</li>
+        <li><b>Import filters</b> → choose the file → <b>Open file</b>.</li>
+        <li>Tick <b>Apply new filters to existing email</b> → <b>Create filters</b>.</li>
+        <li>Settings → <b>Inbox</b> → Inbox type <b>Priority Inbox</b>. Set section 1 to <i>Show all from label → Priority</i> and save.</li>
+      </ol>
+      <p class="small mute">Already imported an older version? Delete those filters first so nothing is doubled.</p>
+      <div class="checks">
+        <label><input type="checkbox" id="doneFilters"> Filters imported</label>
+        <label><input type="checkbox" id="doneInbox"> Priority Inbox set up</label>
+        <label><input type="checkbox" id="doneUnsub"> Cleared out subscriptions (Gmail → More → Manage subscriptions)</label>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap">
+    <p>Where your list is saved: <span id="store">checking…</span></p>
+    <p>This page only stores email addresses, never passwords. It doesn't send anything or change your mail by itself.</p>
+  </div>
+</footer>
+
+<script>
+/*<core>*/
+const PROVIDERS = {
+  outlook: {name: 'Outlook', color: '#4a8cff', hint: 'you@outlook.com', domains: ['outlook.', 'hotmail.', 'live.', 'msn.com']},
+  yahoo:   {name: 'Yahoo',   color: '#a479e2', hint: 'you@yahoo.com',   domains: ['yahoo.', 'ymail.com', 'rocketmail.com']},
+  icloud:  {name: 'iCloud',  color: '#5ac8fa', hint: 'you@icloud.com',  domains: ['icloud.com', 'me.com', 'mac.com']},
+  google:  {name: 'Gmail',   color: '#43d692', hint: 'you@gmail.com',   domains: ['gmail.com', 'googlemail.com']},
+  other:   {name: 'Other',   color: '#c9c2b4', hint: 'you@school.edu',  domains: []},
+};
+
+const TRANSACTIONAL = 'receipt OR order OR invoice OR payment OR shipped OR delivery OR verification OR verify OR "security alert" OR password OR interview OR application OR reservation OR itinerary OR "boarding pass"';
+const BULK = 'noreply OR no-reply OR donotreply OR do-not-reply OR notifications OR notification OR newsletter OR news OR marketing OR mailer OR updates OR info';
+
+const FILTERS = [
+  {key: 'priority', name: 'Priority', top: true, important: true, neverSpam: true,
+   desc: 'Mail from real people: no unsubscribe footer, not from a noreply-style sender, not in the Promotions, Social, Updates or Forums tabs.',
+   q: `-unsubscribe -category:promotions -category:social -category:updates -category:forums -from:(${BULK})`},
+  {key: 'security', name: 'Security', top: true, important: true, neverSpam: true,
+   desc: 'Verification codes, sign-in alerts, password resets and 2-step messages.',
+   q: 'subject:("verification code" OR "security alert" OR "sign-in" OR "new login" OR "password reset" OR "reset your password" OR "2-step" OR "two-factor" OR "one-time" OR passcode)'},
+  {key: 'career', name: 'Career', neverSpam: true,
+   desc: 'Job applications, interviews and recruiters: Greenhouse, Lever, Workday, Handshake, Indeed, LinkedIn job mail.',
+   q: 'from:(greenhouse.io OR lever.co OR myworkdayjobs.com OR workday.com OR ashbyhq.com OR smartrecruiters.com OR icims.com OR joinhandshake.com OR indeed.com OR jobs-noreply@linkedin.com OR wellfound.com) OR subject:("your application" OR interview OR "offer letter" OR recruiter)'},
+  {key: 'school', name: 'School',
+   desc: 'Anything from a .edu address.',
+   q: 'from:edu'},
+  {key: 'receipts', name: 'Receipts', neverImportant: true,
+   desc: 'Orders, invoices, payments and shipping updates.',
+   q: 'category:purchases OR subject:(receipt OR "order confirmation" OR "your order" OR invoice OR "payment received" OR "payment confirmation" OR "order #" OR "has shipped" OR "out for delivery")'},
+  {key: 'travel', name: 'Travel',
+   desc: 'Flights, hotels, Airbnb, Uber and Lyft, itineraries and boarding passes.',
+   q: 'category:reservations OR from:(delta.com OR united.com OR southwest.com OR aa.com OR alaskaair.com OR jetblue.com OR airbnb.com OR booking.com OR expedia.com OR hotels.com OR marriott.com OR hilton.com OR uber.com OR lyft.com) OR subject:(itinerary OR "boarding pass" OR "flight confirmation" OR "check-in")'},
+  {key: 'social', name: 'Social', neverImportant: true, canArchive: true,
+   desc: 'Facebook, Instagram, X, TikTok, Reddit, Discord, Snapchat, Pinterest and LinkedIn (except job mail).',
+   q: 'category:social OR from:(facebookmail.com OR instagram.com OR x.com OR twitter.com OR tiktok.com OR redditmail.com OR discord.com OR snapchat.com OR pinterest.com OR linkedin.com) -from:jobs-noreply@linkedin.com'},
+  {key: 'newsletters', name: 'Newsletters', neverImportant: true, canArchive: true,
+   desc: 'Promotions and anything with an unsubscribe footer, except receipts, codes, job and school mail.',
+   q: `(unsubscribe OR category:promotions) -category:purchases -category:reservations -from:edu -subject:(${TRANSACTIONAL})`},
+  {key: 'notifications', name: 'Notifications', neverImportant: true,
+   desc: 'Automated noreply mail that isn\'t marketing, such as app and account notices.',
+   q: `from:(${BULK}) -unsubscribe -category:promotions -category:social -subject:(${TRANSACTIONAL})`},
+];
+
+const DEFAULT_SETTINGS = {hub: '', off: {}, keep: {}, done: {}};
+
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+const xmlAttr = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const validEmail = s => /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[a-z]{2,}$/i.test(s);
+
+function guessProvider(addr) {
+  const d = (addr.split('@')[1] || '').toLowerCase();
+  for (const [k, p] of Object.entries(PROVIDERS)) if (p.domains.some(x => d.startsWith(x) || d === x)) return k;
+  return null;
+}
+
+function cleanLabel(s) {
+  return String(s).replace(/[\/\\]/g, '-').replace(/\s+/g, ' ').trim().slice(0, 40);
+}
+
+/** Label for a new account: the provider name, or the address's domain if that name is taken. */
+function defaultLabel(provider, addr, accounts) {
+  const taken = new Set(accounts.map(a => a.label.toLowerCase()));
+  const base = provider === 'other' ? (addr.split('@')[1] || 'Other').split('.')[0] : PROVIDERS[provider].name;
+  let label = cleanLabel(base.length <= 4 && provider === 'other' ? base.toUpperCase() : base.charAt(0).toUpperCase() + base.slice(1)), n = 2;
+  if (taken.has(label.toLowerCase())) label = cleanLabel(addr.split('@')[0] + ' ' + label);
+  const root = label;
+  while (taken.has(label.toLowerCase())) label = `${root} ${n++}`;
+  return label;
+}
+
+/** Active filter rules (category filters plus one per account) for a given state. */
+function buildRules(accounts, settings) {
+  const rules = FILTERS.filter(f => !settings.off[f.key]).map(f => ({
+    comment: `${f.name}: ${f.desc}`,
+    props: [['hasTheWord', f.q], ['label', f.name]],
+    flags: {
+      shouldArchive: !!f.canArchive && !settings.keep[f.key],
+      shouldMarkAsImportant: !!f.important,
+      shouldNeverMarkAsImportant: !!f.neverImportant,
+      shouldNeverSpam: !!f.neverSpam,
+    },
+  }));
+  for (const a of accounts) rules.push({
+    comment: `Accounts: mail forwarded from ${a.label}`,
+    props: [['to', a.address], ['label', `Accounts/${a.label}`]],
+    flags: {},
+  });
+  return rules;
+}
+
+function buildXml(accounts, settings) {
+  const out = ["<?xml version='1.0' encoding='UTF-8'?>",
+    "<feed xmlns='http://www.w3.org/2005/Atom' xmlns:apps='http://schemas.google.com/apps/2006'>",
+    '  <title>Mail Filters</title>'];
+  for (const r of buildRules(accounts, settings)) {
+    out.push(`  <!-- ${r.comment.replace(/--/g, '-')} -->`, '  <entry>', "    <category term='filter'></category>",
+      '    <title>Mail Filter</title>', '    <content></content>');
+    for (const [k, v] of r.props) out.push(`    <apps:property name='${k}' value="${xmlAttr(v)}"/>`);
+    for (const [k, on] of Object.entries(r.flags)) if (on) out.push(`    <apps:property name='${k}' value="true"/>`);
+    out.push('  </entry>');
+  }
+  out.push('</feed>', '');
+  return out.join('\n');
+}
+
+/** Forwarding steps for one account, as HTML list items. hub is the Gmail address (may be blank). */
+function forwardSteps(provider, hub) {
+  const to = hub ? `<code>${esc(hub)}</code>` : 'your Gmail address';
+  switch (provider) {
+    case 'outlook': return {steps: [
+      'Open outlook.com → ⚙ Settings → <b>Mail</b> → <b>Forwarding</b>.',
+      `Turn on <b>Enable forwarding</b> and enter ${to}.`,
+      'Tick <b>Keep a copy of forwarded messages</b> as a safety net → <b>Save</b>.',
+      'Send yourself a test email at this address and check it lands in Gmail.'], note: ''};
+    case 'icloud': return {steps: [
+      'Open icloud.com/mail → ⚙ → <b>Settings</b> → <b>Forwarding</b> (or "Mail Forwarding").',
+      `Tick <b>Forward my email to</b> and enter ${to}.`,
+      'Leave "Delete messages after forwarding" off for now → save.',
+      'Send yourself a test email and check it lands in Gmail.'], note: 'iCloud forwarding is free.'};
+    case 'yahoo': return {steps: [
+      'Open Yahoo Mail → ⚙ → <b>More Settings</b> → <b>Mailboxes</b> → pick this account.',
+      `Under <b>Forwarding</b>, enter ${to} and click <b>Verify</b>.`,
+      'Open the confirmation link Yahoo emails you, then save.'],
+      note: 'Yahoo only offers automatic forwarding with a Yahoo Mail Plus plan. Free option: add this account in the Gmail mobile app (Settings → Add account → Yahoo). It will show there, but these filters won\'t sort it.'};
+    case 'google': return {steps: [
+      'Sign in to <i>this</i> account → Settings → <b>See all settings</b> → <b>Forwarding and POP/IMAP</b>.',
+      `<b>Add a forwarding address</b> → enter ${to}.`,
+      'Enter the confirmation code Google sends to your hub inbox.',
+      'Choose <b>Forward a copy of incoming mail to…</b> and keep Gmail\'s copy → <b>Save changes</b>.'], note: ''};
+    default: return {steps: [
+      'Sign in to this account\'s webmail and open its settings.',
+      `Look for <b>Forwarding</b> or <b>Auto-forward</b> and enter ${to}.`,
+      'Confirm any verification email, then send a test message.'],
+      note: 'No forwarding option? School and work accounts sometimes block it. You can add the account in the Gmail mobile app instead.'};
+  }
+}
+/*</core>*/
+
+{
+  const $ = id => document.getElementById(id);
+  let accounts = [];               // [{id, provider, address, label, done}]
+  let settings = structuredClone(DEFAULT_SETTINGS);
+  let chosen = 'outlook', manual = false;
+  let db = null, mode = 'local';
+  const LS = 'emailhub.v1';
+
+  /* ---------- storage ---------- */
+  const readLocal = () => { try { return JSON.parse(localStorage.getItem(LS)) || null; } catch { return null; } };
+  const writeLocal = () => { try { localStorage.setItem(LS, JSON.stringify({accounts, settings})); } catch {} };
+
+  let settingsTimer = null, settingsBusy = false, settingsDirty = false, settingsPending = false, migrated = false;
+  function saveSettings() {
+    writeLocal();
+    if (mode !== 'db') return;
+    settingsPending = true;
+    clearTimeout(settingsTimer);
+    settingsTimer = setTimeout(flushSettings, 500);
+  }
+  async function flushSettings() {
+    if (settingsBusy) { settingsDirty = true; return; }
+    settingsBusy = true;
+    try { await db.doc('settings/main').set(settings); } catch (e) { setStore('Couldn\'t save just now. Your changes are kept in this browser.'); }
+    settingsBusy = false;
+    if (settingsDirty) { settingsDirty = false; flushSettings(); } else settingsPending = false;
+  }
+  async function saveAccount(a) {
+    writeLocal();
+    if (mode === 'db') try { await db.doc('accounts/' + a.id).set({provider: a.provider, address: a.address, label: a.label, done: !!a.done, added: a.added}); }
+      catch { setStore('Couldn\'t save just now. Your changes are kept in this browser.'); }
+  }
+  async function removeAccount(id) {
+    writeLocal();
+    if (mode === 'db') try { await db.doc('accounts/' + id).delete(); } catch {}
+  }
+  const setStore = t => { $('store').textContent = t; };
+
+  /* ---------- rendering ---------- */
+  function renderChips() {
+    $('chips').innerHTML = ['outlook', 'yahoo', 'icloud', 'google', 'other'].map(k =>
+      `<button type="button" data-p="${k}" aria-pressed="${k === chosen}">${PROVIDERS[k].name}</button>`).join('');
+    $('prov').innerHTML = Object.entries(PROVIDERS).map(([k, p]) => `<option value="${k}"${k === chosen ? ' selected' : ''}>${p.name}</option>`).join('');
+    $('addr').placeholder = PROVIDERS[chosen].hint;
+  }
+
+  function renderList() {
+    $('empty').hidden = accounts.length > 0;
+    $('list').innerHTML = accounts.map(a => `
+      <li data-id="${esc(a.id)}">
+        <span class="dot" style="background:${PROVIDERS[a.provider]?.color || '#999'}"></span>
+        <div><div class="addr">${esc(a.address)}</div>
+          <div class="lbl">${esc(PROVIDERS[a.provider]?.name || 'Other')} · Gmail label <span>Accounts/</span><input type="text" value="${esc(a.label)}" data-act="label" aria-label="Label for ${esc(a.address)}" id="lbl-${esc(a.id)}"></div></div>
+        <button class="ghost" type="button" data-act="del" aria-label="Remove ${esc(a.address)}">Remove</button>
+      </li>`).join('');
+  }
+
+  function renderFlow() {
+    const shown = accounts.length ? accounts : ['outlook', 'yahoo', 'icloud'].map(p => ({provider: p, ghost: true}));
+    $('srcCol').innerHTML = shown.map(a => `<div class="node${a.ghost ? ' ghost' : ''}">
+      <span class="dot" style="background:${PROVIDERS[a.provider]?.color}"></span>
+      <span class="t">${a.ghost ? 'Add your ' + PROVIDERS[a.provider].name + ' address' : esc(a.address)}</span></div>`).join('');
+    $('hubLabel').textContent = settings.hub || 'your hub';
+    $('dstCol').innerHTML = FILTERS.map(f => {
+      const off = settings.off[f.key], arch = f.canArchive && !settings.keep[f.key];
+      return `<div class="pill${f.top ? ' top' : ''}${off ? ' off' : ''}">${f.name}${arch && !off ? ' <span class="arch">archived</span>' : ''}</div>`;
+    }).join('');
+    drawWires();
+  }
+
+  function drawWires() {
+    const svg = $('wires'), box = $('flow').getBoundingClientRect();
+    if (getComputedStyle(svg).display === 'none' || !box.width) return;
+    const hub = document.querySelector('.hub').getBoundingClientRect();
+    const hx1 = hub.left - box.left, hx2 = hub.right - box.left, hy = hub.top - box.top + hub.height / 2;
+    const path = (x1, y1, x2, y2, cls) => {
+      const mx = (x1 + x2) / 2;
+      return `<path d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}" fill="none" stroke="${cls}" stroke-width="2"/>`;
+    };
+    let s = '';
+    for (const n of $('srcCol').children) {
+      const r = n.getBoundingClientRect();
+      s += path(r.right - box.left, r.top - box.top + r.height / 2, hx1, hy, n.classList.contains('ghost') ? 'var(--line)' : 'var(--acc)');
+    }
+    for (const n of $('dstCol').children) {
+      const r = n.getBoundingClientRect();
+      const col = n.classList.contains('off') ? 'var(--line)' : n.classList.contains('top') ? 'var(--acc)' : 'var(--mute)';
+      s += path(hx2, hy, r.left - box.left, r.top - box.top + r.height / 2, col);
+    }
+    svg.innerHTML = s;
+  }
+
+  function renderSteps() {
+    if (!accounts.length) {
+      $('steps').innerHTML = '<div class="empty" style="margin:0">Steps for each account appear here once you add it.</div>';
+      return;
+    }
+    $('steps').innerHTML = accounts.map(a => {
+      const {steps, note} = forwardSteps(a.provider, settings.hub);
+      return `<div class="card${a.done ? ' is-done' : ''}">
+        <h3>${esc(PROVIDERS[a.provider]?.name || 'Other')}: ${esc(a.address)}</h3>
+        <ol>${steps.map(s => `<li>${s}</li>`).join('')}</ol>
+        ${note ? `<p class="note">${note}</p>` : ''}
+        <label class="done-row"><input type="checkbox" data-done="${esc(a.id)}" id="done-${esc(a.id)}"${a.done ? ' checked' : ''}> Forwarding works</label>
+      </div>`;
+    }).join('');
+  }
+
+  function renderFilters() {
+    $('filters').innerHTML = FILTERS.map(f => {
+      const off = !!settings.off[f.key];
+      const effect = [f.important && 'Marked important', f.neverSpam && 'never spam', f.neverImportant && 'never important'].filter(Boolean).join(', ');
+      return `<div class="f${off ? ' off' : ''}">
+        <input type="checkbox" id="on-${f.key}" data-on="${f.key}"${off ? '' : ' checked'} aria-label="Use the ${f.name} filter">
+        <label class="n" for="on-${f.key}" style="margin:0;font-size:16px">${f.name}</label>
+        <div class="d">${esc(f.desc)}</div>
+        <div class="e">${f.canArchive
+          ? `<label><input type="checkbox" id="keep-${f.key}" data-keep="${f.key}"${settings.keep[f.key] ? '' : ' checked'}${off ? ' disabled' : ''}> Skip the inbox</label>`
+          : `<span class="mute">${effect || 'Label only'}</span>`}</div>
+      </div>`;
+    }).join('');
+  }
+
+  function renderExport() {
+    const xml = buildXml(accounts, settings);
+    $('xml').value = xml;
+    $('count').textContent = buildRules(accounts, settings).length;
+    for (const k of ['Filters', 'Inbox', 'Unsub']) $('done' + k).checked = !!settings.done[k.toLowerCase()];
+  }
+
+  function renderHub() {
+    if (document.activeElement !== $('hub')) $('hub').value = settings.hub || '';
+  }
+
+  function renderAll() { renderHub(); renderList(); renderFlow(); renderSteps(); renderFilters(); renderExport(); }
+
+  /* ---------- actions ---------- */
+  const msg = (id, text, cls = '') => { const m = $(id); m.textContent = text; m.className = 'msg ' + cls; };
+
+  function addAccount(e) {
+    e.preventDefault();
+    const address = $('addr').value.trim().toLowerCase();
+    const provider = $('prov').value;
+    if (!validEmail(address)) return msg('addMsg', 'That doesn\'t look like an email address.', 'bad');
+    if (address === (settings.hub || '').toLowerCase()) return msg('addMsg', 'That\'s your hub. Add the accounts that should forward to it.', 'bad');
+    if (accounts.some(a => a.address === address)) return msg('addMsg', 'That account is already on your list.', 'bad');
+    const a = {id: 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), provider, address,
+               label: defaultLabel(provider, address, accounts), done: false, added: Date.now()};
+    accounts.push(a);
+    $('addr').value = ''; manual = false;
+    msg('addMsg', `Added ${address}. Its forwarding steps are below.`, 'ok');
+    saveAccount(a);
+    renderAll();
+  }
+
+  function setChosen(p) { chosen = p; renderChips(); }
+
+  async function download() {
+    const xml = buildXml(accounts, settings);
+    const name = 'my-filters.xml';
+    try {
+      if (window.claude?.use) {
+        const dl = await window.claude.use('downloads');
+        if (!dl) return msg('exMsg', 'Downloads aren\'t available here. Use Copy XML instead.', 'bad');
+        await dl.save({filename: name, data: xml});
+      } else {
+        const url = URL.createObjectURL(new Blob([xml], {type: 'application/xml'}));
+        const link = Object.assign(document.createElement('a'), {href: url, download: name});
+        document.body.append(link); link.click(); link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+      }
+      msg('exMsg', `Saved ${name}. Import it in Gmail using the steps on the right.`, 'ok');
+    } catch {
+      msg('exMsg', 'The download didn\'t go through. Use Copy XML instead.', 'bad');
+    }
+  }
+
+  async function copy() {
+    try { await navigator.clipboard.writeText(buildXml(accounts, settings)); msg('exMsg', 'Copied. Paste it into a file named my-filters.xml.', 'ok'); }
+    catch { $('xml').closest('details').open = true; $('xml').select(); msg('exMsg', 'Copy was blocked. The XML is selected below, so copy it from there.', 'bad'); }
+  }
+
+  /* ---------- events ---------- */
+  $('addForm').addEventListener('submit', addAccount);
+  $('chips').addEventListener('click', e => { const b = e.target.closest('button[data-p]'); if (b) { manual = true; setChosen(b.dataset.p); } });
+  $('prov').addEventListener('change', e => { manual = true; setChosen(e.target.value); });
+  // Follow the typed domain unless the person picked a provider themselves.
+  $('addr').addEventListener('input', e => {
+    msg('addMsg', '');
+    const v = e.target.value, domain = v.split('@')[1] || '';
+    if (manual || !domain.includes('.')) return;
+    const g = guessProvider(v) || 'other';
+    if (g !== chosen) setChosen(g);
+  });
+
+  $('hub').addEventListener('input', e => {
+    const v = e.target.value.trim().toLowerCase();
+    if (v && !validEmail(v)) return msg('hubMsg', 'Keep typing: this needs to be a full email address.', '');
+    msg('hubMsg', v && !/@(gmail|googlemail)\.com$/.test(v) ? 'Not a gmail.com address. That\'s fine if it\'s a Google Workspace account.' : '');
+    settings.hub = v; saveSettings();
+    $('hubLabel').textContent = v || 'your hub'; renderSteps(); drawWires();
+  });
+
+  $('list').addEventListener('click', e => {
+    const b = e.target.closest('[data-act=del]'); if (!b) return;
+    const id = b.closest('li').dataset.id;
+    accounts = accounts.filter(a => a.id !== id);
+    removeAccount(id); renderAll();
+  });
+  $('list').addEventListener('change', e => {
+    if (e.target.dataset.act !== 'label') return;
+    const a = accounts.find(x => x.id === e.target.closest('li').dataset.id);
+    const v = cleanLabel(e.target.value);
+    if (!a || !v || v === a.label) { e.target.value = a?.label || ''; return; }
+    a.label = v; saveAccount(a); renderExport();
+  });
+
+  $('steps').addEventListener('change', e => {
+    const id = e.target.dataset.done; if (!id) return;
+    const a = accounts.find(x => x.id === id); if (!a) return;
+    a.done = e.target.checked; saveAccount(a);
+    e.target.closest('.card').classList.toggle('is-done', a.done);
+  });
+
+  $('filters').addEventListener('change', e => {
+    const on = e.target.dataset.on, keep = e.target.dataset.keep;
+    if (on) settings.off[on] = !e.target.checked;
+    if (keep) settings.keep[keep] = !e.target.checked;
+    if (!on && !keep) return;
+    saveSettings(); renderFilters(); renderFlow(); renderExport();
+  });
+
+  for (const k of ['Filters', 'Inbox', 'Unsub']) $('done' + k).addEventListener('change', e => {
+    settings.done[k.toLowerCase()] = e.target.checked; saveSettings();
+  });
+
+  $('dl').addEventListener('click', download);
+  $('copy').addEventListener('click', copy);
+
+  const flowObserver = new ResizeObserver(() => drawWires());
+  flowObserver.observe($('flow'));
+  document.fonts?.ready.then(drawWires);
+
+  addEventListener('claude:export', e => e.detail.setRows('#list', accounts.map(a => ({
+    Address: a.address, Provider: PROVIDERS[a.provider]?.name || 'Other', 'Gmail label': 'Accounts/' + a.label, 'Forwarding works': a.done ? 'Yes' : 'No'}))));
+
+  /* ---------- boot ---------- */
+  function loadLocal() {
+    const saved = readLocal();
+    if (saved) {
+      accounts = Array.isArray(saved.accounts) ? saved.accounts : [];
+      settings = {...structuredClone(DEFAULT_SETTINGS), ...(saved.settings || {})};
+    }
+  }
+
+  function applySettingsDoc(d) {
+    settings = {...structuredClone(DEFAULT_SETTINGS), ...d, off: {...(d.off || {})}, keep: {...(d.keep || {})}, done: {...(d.done || {})}};
+  }
+
+  async function connectDb() {
+    if (!window.claude?.use) { setStore('in this browser only. Open it in the same browser next time.'); return; }
+    setStore('in this browser for now…');
+    const h = await window.claude.use('db').catch(() => null);
+    if (!h) { setStore('in this browser only (private page storage isn\'t available here).'); return; }
+    let answered = false;
+    const timer = setTimeout(() => { if (!answered) setStore('in this browser for now. Private page storage didn\'t answer.'); }, 10000);
+    h.collection('accounts').onSnapshot(snap => {
+      if (snap.metadata?.fromCache && !snap.docs.length && !answered) return;
+      answered = true; clearTimeout(timer); db = h; mode = 'db';
+      setStore('privately with this page. Only you can see it, from any device.');
+      const fresh = snap.docs.map(d => ({id: d.id, ...d.data()})).sort((x, y) => (x.added || 0) - (y.added || 0));
+      // First connection: move anything typed before storage answered into the page's storage.
+      if (!migrated) for (const a of accounts) if (!fresh.some(f => f.id === a.id || f.address === a.address)) { fresh.push(a); saveAccount(a); }
+      migrated = true;
+      accounts = fresh; writeLocal(); renderAll();
+    }, () => { clearTimeout(timer); setStore('in this browser only. Private page storage refused access.'); });
+    h.doc('settings/main').onSnapshot(snap => {
+      if (snap.metadata?.fromCache && !snap.exists) return;
+      if (snap.exists && !settingsPending) applySettingsDoc(snap.data());
+      writeLocal(); renderAll();
+    }, () => {});
+  }
+
+  loadLocal();
+  renderChips();
+  renderAll();
+  connectDb();
+
+  // Keep an unsent address in the add box across a page update.
+  window.claude?.hot?.snapshot?.(() => ({addr: $('addr').value, chosen}));
+  window.claude?.hot?.ready?.(d => { if (d?.addr) $('addr').value = d.addr; if (d?.chosen && PROVIDERS[d.chosen]) setChosen(d.chosen); });
+}
+</script>
+</body>
+</html>
